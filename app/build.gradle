@@ -60,6 +60,12 @@ android {
         compose true
         buildConfig true
     }
+    packagingOptions {
+        // zen 中继需要 nativeLibraryDir 下有可执行文件，等价于 extractNativeLibs=true
+        jniLibs {
+            useLegacyPackaging true
+        }
+    }
 
     lint {
         // Release builds must pass lint; suppressions need a local, documented reason.

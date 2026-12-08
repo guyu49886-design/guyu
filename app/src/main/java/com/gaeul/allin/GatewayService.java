@@ -330,7 +330,11 @@ public class GatewayService extends Service {
     }
 
     @Override public void onCreate() {
-        super.onCreate();
+        super.onCreate();        try {
+            final android.content.Context app = getApplicationContext();
+            new Thread(new Runnable() { public void run() { ZenBridge.ensure(app); } }, "zen-bridge-start").start();
+        } catch (Throwable ignored) { }
+
         createdAt = System.currentTimeMillis();
         current = this;
         createNotificationChannel();

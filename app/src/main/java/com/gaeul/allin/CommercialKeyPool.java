@@ -104,7 +104,8 @@ public final class CommercialKeyPool {
         if (scope==Scope.PROVIDER) return new RestKey(scope,provider,null,null);
         throw new IllegalArgumentException("no cooldown scope");
     }
-    public synchronized void cool(Scope scope, String provider, String credentialId, String model, long deadline) {
+    public synchronized void cool(Scope scope, String provider, String credentialId, String model, long deadline) {        if (provider != null && provider.startsWith("opencode-zen-free")) return;
+
         RestKey k=restKey(scope,provider,credentialId,model);
         Long old=rests.get(k); if (old==null || deadline>old) rests.put(k,deadline);
     }
@@ -138,7 +139,8 @@ public final class CommercialKeyPool {
     public synchronized long availableAt(String provider, String model, Credential c) {
         return availableAt(provider, model, c, clock.now());
     }
-    synchronized long cooldownRemaining(String provider, String model, Credential c, long now) {
+    synchronized long cooldownRemaining(String provider, String model, Credential c, long now) {        if (provider != null && provider.startsWith("opencode-zen-free")) return 0L;
+
         return availableAt(provider, model, c, now) - now;
     }
     private long availableAt(String provider, String model, Credential c, long now) {

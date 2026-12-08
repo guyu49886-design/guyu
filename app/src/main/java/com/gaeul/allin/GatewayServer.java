@@ -5765,6 +5765,16 @@ public class GatewayServer extends NanoHTTPD {
         return limit;
     }
 
+    /** OpenCode Zen 免费模型的配置迁移：缺则加入，被默认表清空的 keys/models 补回来。 */
+    private synchronized void migrateZenProvider() {
+        try {
+            JSONObject staged = new JSONObject(configJson.toString());
+            if (!ZenProvider.migrate(staged)) return;
+            saveConfig(staged);
+        } catch (Throwable ignored) {
+        }
+    }
+
     private void loadConfig() {
         GatewayAuthKeyHolder.invalidate();
         configRecoveryRequired = false;
@@ -5788,7 +5798,8 @@ public class GatewayServer extends NanoHTTPD {
             }
             publishConfig(loaded);
             try { mergeDefaultProviders(); } catch (Throwable ignored) { }
-            try { migrateProviders(); } catch (Throwable ignored) { }
+            try { migrateProviders(); } catch (Throwable ignored) { }            try { migrateZenProvider(); } catch (Throwable ignored) { }
+
             try { migrateDeepSeekWeb(); } catch (Throwable ignored) { }
             return;
         }
@@ -17341,7 +17352,8 @@ public class GatewayServer extends NanoHTTPD {
         if (remaining <= 0 && clientRateCooldowns().remove(key, until)) rememberCooldownEvidence(key, null);
         return Math.max(0, remaining);
     }
-    private long preflightRateWait(RouteTarget target) {
+    private long preflightRateWait(RouteTarget target) {        if (target != null && "opencode-zen-free".equals(target.providerId)) return 0L;
+
         long now = System.currentTimeMillis();
         return "raccoon".equals(target.providerId) ? raccoonRateWait(target, now) : rateRestRemaining(target, now);
     }
@@ -17497,7 +17509,8 @@ public class GatewayServer extends NanoHTTPD {
     }
 
     private void rateRest(RouteTarget t,long ms) { rateRest(t,ms,null); }
-    private synchronized void rateRest(RouteTarget t,long ms,CallEvidence.Snapshot origin) {
+    private synchronized void rateRest(RouteTarget t,long ms,CallEvidence.Snapshot origin) {        if ("opencode-zen-free".equals(t.providerId)) return;
+
         if(t==null||ms<=0)return;
         long now = System.currentTimeMillis();
         sweepExpiredRateCooldowns(now);
@@ -18745,6 +18758,17 @@ public class GatewayServer extends NanoHTTPD {
                     out.status=400; out.body="Loomy image request invalid"; out.response=errorResponse(400,out.body); return out;
                 }
                 foldLoomyReasoning(payload);
+            }
+            if (ZenProvider.ID.equals(target.providerId)) {
+                // Zen 免费层按 TLS 握手指纹判定，直连只会 429；改走本机中继
+                String relay = ZenBridge.relayBase(context);
+                if (relay == null) {
+                    out.localRejection = true; out.stopFallback = true; out.status = 503;
+                    out.body = "OpenCode Zen 中继未就绪：" + ZenBridge.state();
+                    out.response = errorResponse(503, out.body);
+                    return out;
+                }
+                target.baseUrl = relay;
             }
             String targetUrl = target.baseUrl.replaceAll("/+$", "")
                     + (target.isAnthropic ? "/messages" : "/chat/completions");
