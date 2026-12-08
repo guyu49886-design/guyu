@@ -31,12 +31,7 @@
             android:name="com.gaeul.allin.MainActivity"
             android:label="All In"
             android:icon="@mipmap/ic_launcher"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:exported="true"></activity>
 
         <activity
             android:name="com.gaeul.allin.LoginActivity"
@@ -97,5 +92,15 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+    
+        <activity
+            android:name="com.gaeul.allin.ui.NativeMainActivity"
+            android:exported="true"
+            android:label="Allin One 原生版">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
     </application>
 </manifest>
