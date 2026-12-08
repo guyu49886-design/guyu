@@ -32,7 +32,7 @@ object WorkBuddyChatGatewayAdapter {
         prepared: WorkBuddyChatPolicy.Prepared?,
         contentType: String?,
         response: String?
-    ): String = WorkBuddyChatResponsePolicy.restore(prepared, contentType, response)
+    ): String? = WorkBuddyChatResponsePolicy.restore(prepared, contentType, response)
 
     /** Enterprise WorkBuddy accounts are intentionally excluded from signature retries. */
     @JvmStatic
