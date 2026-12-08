@@ -41,7 +41,8 @@ android {
     buildTypes {
         debug {
             // Opt-in device testing must never replace the user's installed package or accounts.
-            if (project.hasProperty('isolatedTestInstall')) applicationIdSuffix '.repairtest'
+            if (project.hasProperty('isolatedTestInstall'))
+                applicationIdSuffix (project.findProperty('isolatedTestSuffix') ?: '.repairtest')
         }
         release {
             // 代码大量使用反射，禁用 R8 裁剪/混淆

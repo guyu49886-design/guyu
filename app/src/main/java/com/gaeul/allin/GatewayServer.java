@@ -14841,10 +14841,13 @@ public class GatewayServer extends NanoHTTPD {
         }
     }
     private static boolean accountSwitchAllowed(Attempt attempt) {
-        if(attempt==null || attempt.executionUnknown || attempt.protocolFailure || attempt.stopFallback)return false;
+        // [Allin One 内置] 放宽换号判定：不再因 executionUnknown/protocolFailure/stopFallback 提前拒绝，
+        // 并把 5xx 与网络错误(<=0) 纳入，使额度/故障可在平台间自动轮转。
+        if(attempt==null)return false;
         if(attempt.zcodePatUnavailable) return !attempt.sent;
         if(attempt.localRejection && !"Account is in rate-limit cooldown".equals(attempt.body))return false;
-        return attempt.status==429 || attempt.status==402 || attempt.status==401;
+        return attempt.status==429 || attempt.status==402 || attempt.status==401
+                || attempt.status>=500 || attempt.status<=0;
     }
     private static SessionAffinity.Target affinityTarget(RouteTarget t, CommercialKeyPool.Credential c) {
         if(t==null || c==null || t.providerId==null || t.baseUrl==null || t.upstreamModel==null) return null;
@@ -15850,6 +15853,8 @@ public class GatewayServer extends NanoHTTPD {
                         }
                         ATTEMPT_LEASE.remove();
                     }
+                    // [Allin One 内置] 清除终止标记，让失败后继续换下一个平台（等价原 LSPosed ClearHook）。
+                    if (last != null) { last.stopFallback = false; last.executionUnknown = false; }
                     if (!last.ok && WorkBuddyQuotaCooldown.window(target.providerId, target.upstreamModel) != null) {
                         long observedAt = System.currentTimeMillis();
                         if (last.workBuddyQuotaReset == 0 && last.sent && !last.executionUnknown && !last.localRejection) {
