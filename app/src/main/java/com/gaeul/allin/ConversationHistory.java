@@ -13,10 +13,10 @@ import javax.crypto.spec.SecretKeySpec;
  * reply may continue a lineage. Identical independent histories are marked ambiguous and bypassed.
  * The index retains HMACs and opaque IDs only, never prompts, responses or credentials.
  */
-final class ConversationHistory {
+public final class ConversationHistory {
     static final int MAX_MESSAGES=512, MAX_BYTES=1024*1024, CAPACITY=4096;
     static final long TTL=30L*24*60*60*1000;
-    static final class Context {
+    public static final class Context {
         final String identity, scope; final JSONArray history;
         final String reservation=UUID.randomUUID().toString();final Set<String> provisionalKeys=new HashSet<>();
         boolean matchedPending;

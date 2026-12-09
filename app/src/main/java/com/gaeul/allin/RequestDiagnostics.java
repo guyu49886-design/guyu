@@ -146,7 +146,7 @@ public final class RequestDiagnostics {
     }
 
     /** Process-local, monotonic logical scope. Its values are never persisted directly. */
-    static final class Logical {
+    public static final class Logical {
         final Clock clock; final long started;
         private boolean patienceCovered, unknown, unobserved, rejected;
         private long patienceNanos;

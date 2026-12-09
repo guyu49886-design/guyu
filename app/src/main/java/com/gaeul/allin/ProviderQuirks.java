@@ -30,7 +30,7 @@ import com.gaeul.allin.json.*;
  * grow by names the row's live consumer actually applies; a name the transport would drop stays
  * unrepresentable rather than becoming a rule that silently does nothing.
  */
-final class ProviderQuirks {
+public final class ProviderQuirks {
     /** Engine 2 = v1 vocabulary + native Messages tuple + per-binding header subsets + output defaults. */
     static final int ENGINE_VERSION = 2, MAX_BYTES = 32768, MAX_RULES = 32;
     /** Schema 2 = schema 1 plus {@code outputDefaults}; no other schema is representable. */
@@ -196,7 +196,7 @@ final class ProviderQuirks {
         }
     }
 
-    static final class Snapshot {
+    public static final class Snapshot {
         final int schemaVersion, engineVersion, minimumEngineVersion;
         final String ruleVersion, source;
         private final List<Rule> rules;
